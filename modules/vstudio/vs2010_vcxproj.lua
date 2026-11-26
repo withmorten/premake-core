@@ -613,6 +613,7 @@
 			m.buildStlModules,
 			m.useDynamicDebugging,
 			m.assemblerOutput,
+			m.forceConformanceInForLoopScope,
 		}
 
 		if cfg.kind == p.STATICLIB then
@@ -835,6 +836,9 @@
 				m.programDatabaseFile,
 				m.assemblyDebug,
 				m.profile,
+				m.randomizedBaseAddress,
+				m.imageHasSafeExceptionHandlers,
+				m.enableCOMDATFolding,
 			}
 		end
 	end
@@ -2109,6 +2113,43 @@
 		end
 	end
 
+
+	function m.randomizedBaseAddress(cfg)
+		if (cfg.randomizedBaseAddress == true) then
+			m.element("RandomizedBaseAddress", nil, 'true')
+		elseif (cfg.randomizedBaseAddress == false) then
+			m.element("RandomizedBaseAddress", nil, 'false')
+		end
+	end
+
+
+	function m.imageHasSafeExceptionHandlers(cfg)
+		if (cfg.imageHasSafeExceptionHandlers == true) then
+			m.element("ImageHasSafeExceptionHandlers", nil, 'true')
+		elseif (cfg.imageHasSafeExceptionHandlers == false) then
+			m.element("ImageHasSafeExceptionHandlers", nil, 'false')
+		end
+	end
+
+
+	function m.enableCOMDATFolding(cfg)
+		if cfg.enableCOMDATFolding == false then
+			m.element("EnableCOMDATFolding", nil, 'false')
+		elseif config.isOptimizedBuild(cfg) or cfg.enableCOMDATFolding == true then
+			m.element("EnableCOMDATFolding", nil, 'true')
+		end
+	end
+
+
+	function m.optimizeReferences(cfg)
+		if (cfg.optimizeReferences == false) then
+			m.element("OptimizeReferences", nil, 'false')
+		elseif config.isOptimizedBuild(cfg) or cfg.optimizeReferences == true then
+			m.element("OptimizeReferences", nil, 'true')
+		end
+	end
+
+
 	function m.allModulesPublic(cfg)
 		if _ACTION >= "vs2019" then
 			if cfg.allmodulespublic ~= nil then
@@ -2578,6 +2619,15 @@
 	function m.floatingPointModel(cfg)
 		if cfg.floatingpoint and cfg.floatingpoint ~= "Default" then
 			m.element("FloatingPointModel", nil, cfg.floatingpoint)
+		end
+	end
+
+
+	function m.forceConformanceInForLoopScope(cfg)
+		if (cfg.forceConformanceInForLoopScope == true) then
+			m.element("ForceConformanceInForLoopScope", nil, 'true')
+		elseif (cfg.forceConformanceInForLoopScope == false) then
+			m.element("ForceConformanceInForLoopScope", nil, 'false')
 		end
 	end
 
@@ -3155,17 +3205,6 @@
 		end
 	end
 
-
-	function m.optimizeReferences(cfg)
-		if config.isOptimizedBuild(cfg) then
-			if cfg.dynamicdebugging == p.ON then
-				m.element("EnableCOMDATFolding", nil, "false")
-			else
-				m.element("EnableCOMDATFolding", nil, "true")
-			end
-			m.element("OptimizeReferences", nil, "true")
-		end
-	end
 
 	function m.linkTimeCodeGeneration(cfg)
 		if cfg.linktimeoptimization == "On" then

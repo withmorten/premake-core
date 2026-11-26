@@ -341,6 +341,21 @@
 	}
 
 	api.register {
+		name = "flags",
+		scope = "config",
+		kind  = "list:string",
+		allowed = {
+			"ExcludeFromBuild", -- KEEPFOREVER
+			"LinkTimeOptimization", -- KEEPFOREVER
+			"MultiProcessorCompile", -- KEEPFOREVER
+			"NoIncrementalLink", -- KEEPFOREVER
+			"NoBufferSecurityCheck", --KEEPFOREVER
+			"StaticRuntime", -- KEEPFOREVER
+			"WinMain", -- KEEPFOREVER
+		},
+	}
+
+	api.register {
 		name = "floatingpoint",
 		scope = "config",
 		kind = "string",
@@ -1024,6 +1039,36 @@
 	}
 
 	api.register {
+		name = "forceconformanceinforloopscope",
+		scope = "config",
+		kind = "boolean",
+	}
+
+	api.register {
+		name = "randomizedbaseaddress",
+		scope = "config",
+		kind = "boolean",
+	}
+
+	api.register {
+		name = "imagehassafeexceptionhandlers",
+		scope = "config",
+		kind = "boolean",
+	}
+
+	api.register {
+		name = "enablecomdatfolding",
+		scope = "config",
+		kind = "boolean",
+	}
+
+	api.register {
+		name = "optimizereferences",
+		scope = "config",
+		kind = "boolean",
+	}
+
+	api.register {
 		name = "wholearchive",
 		scope = "config",
 		kind = "list:string"
@@ -1383,6 +1428,69 @@
 	api.alias("hardenstack", "buffersecuritycheck")
 	api.alias("propertydefinition", "propertyDefinition")
 	api.alias("removefiles", "excludes")
+
+
+-----------------------------------------------------------------------------
+--
+-- Handlers for deprecated fields and values.
+--
+-----------------------------------------------------------------------------
+
+	api.deprecateValue("flags", "ExcludeFromBuild", "Use `excludefrombuild` API instead.",
+	function(value)
+		excludefrombuild("On")
+	end,
+	function(value)
+		excludefrombuild("Off")
+	end)
+	
+	api.deprecateValue("flags", "LinkTimeOptimization", "Use `linktimeoptimization` instead.",
+	function(value)
+		linktimeoptimization("On")
+	end,
+	function(value)
+		linktimeoptimization("Default")
+	end)
+
+	api.deprecateValue("flags", "MultiProcessorCompile", "Use `multiprocessorcompile` instead.",
+	function(value)
+		multiprocessorcompile("On")
+	end,
+	function(value)
+		multiprocessorcompile("Default")
+	end)
+
+	api.deprecateValue("flags", "NoIncrementalLink", "Use `incrementallink` instead.",
+	function(value)
+		incrementallink("Off")
+	end,
+	function(value)
+		incrementallink("Default")
+	end)
+
+	api.deprecateValue("flags", "StaticRuntime", 'Use `staticruntime "On"` instead',
+	function(value)
+		staticruntime "On"
+	end,
+	function(value)
+		staticruntime "Default"
+	end)
+
+	api.deprecateValue("flags", "NoBufferSecurityCheck", "Use `hardenstack` instead.",
+	function(value)
+		hardenstack("Off")
+	end,
+	function(value)
+		hardenstack("Default")
+	end)
+
+	api.deprecateValue("flags", "WinMain", 'Use `entrypoint "WinMainCRTStartup"` instead',
+	function(value)
+		entrypoint "WinMainCRTStartup"
+	end,
+	function(value)
+		entrypoint "mainCRTStartup"
+	end)
 
 -----------------------------------------------------------------------------
 --
